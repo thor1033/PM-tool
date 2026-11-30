@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Approval Card Prototype</title>
+<style>
+
+/* Layout: a short agenda, then eight parts. Each part opens with a black divider band (number, title, what you are looking at) and closes with a one-line takeaway. */
+:root {
+  --paper: #F1EBDD; --paper-2: #E7DFCC; --field: #FBF8F1;
+  --ink: #0B0B0B; --ink-2: #4A453C; --ink-3: #7A7364;
+  --rule: rgba(11,11,11,.10);
+  --red: #E21B16; --red-text: #A8120E; --ok: #2F6B4F;
+  --band: #0B0B0B; --band-fg: #F1EBDD; --band-2: #B9B09E;
+  --hub-bg: #0B0B0B; --hub-fg: #F1EBDD; --on-red: #F1EBDD;
+  --v-code: rgba(226,27,22,.13); --v-proj: rgba(74,69,60,.10); --v-hub: rgba(11,11,11,.08);
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --micro: 500 11px/1.3 var(--font);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #131210; --paper-2: #1E1C18; --field: #1A1815;
+    --ink: #F1EBDD; --ink-2: #C9C1B0; --ink-3: #958D7D; --rule: rgba(241,235,221,.12);
+    --red: #E8413B; --red-text: #FF7A70; --ok: #6FBF94;
+    --band: #2B2824; --band-fg: #F1EBDD; --band-2: #B9B09E;
+    --hub-bg: #2B2824; --hub-fg: #F1EBDD; --on-red: #FBF6EC;
+    --v-code: rgba(232,65,59,.20); --v-proj: rgba(201,193,176,.10); --v-hub: rgba(241,235,221,.08);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #131210; --paper-2: #1E1C18; --field: #1A1815;
+  --ink: #F1EBDD; --ink-2: #C9C1B0; --ink-3: #958D7D; --rule: rgba(241,235,221,.12);
+  --red: #E8413B; --red-text: #FF7A70; --ok: #6FBF94;
+  --band: #2B2824; --band-fg: #F1EBDD; --band-2: #B9B09E;
+  --hub-bg: #2B2824; --hub-fg: #F1EBDD; --on-red: #FBF6EC;
+  --v-code: rgba(232,65,59,.20); --v-proj: rgba(201,193,176,.10); --v-hub: rgba(241,235,221,.08);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--font);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 80px; }
+.micro { font: var(--micro); text-transform: uppercase; letter-spacing: .28em; color: var(--ink-2); }
+h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -.03em; text-wrap: balance; }
+h1 { font-size: clamp(40px, 7vw, 72px); line-height: .95; }
+h1 em { font-style: normal; color: var(--red); }
+h3 { font-size: 18px; letter-spacing: -.01em; }
+p { margin: 0; }
+
+/* Intro */
+header { display: flex; flex-direction: column; gap: 24px; }
+.frame { display: flex; gap: 16px; align-items: center; }
+.frame .rule { height: 1px; width: 40px; background: var(--ink); }
+.lede { font-size: 19px; color: var(--ink-2); max-width: 60ch; }
+.purpose { background: var(--red); color: var(--on-red); padding: 32px; display: flex; flex-direction: column; gap: 14px; }
+.purpose .micro { color: var(--on-red); opacity: .85; }
+.purpose p.big { font-size: clamp(24px, 3.4vw, 36px); font-weight: 300; letter-spacing: -.02em; line-height: 1.15; max-width: 30ch; text-wrap: balance; }
+.purpose p.big b { font-weight: 700; }
+.purpose p.small { font-size: 16px; max-width: 62ch; opacity: .92; }
+.scen .yours { font-size: 14px; color: var(--ink); }
+.scen .or { font-size: 14px; color: var(--ink-2); }
+.scen .or b { color: var(--ink); font: 700 11px var(--font); letter-spacing: .16em; text-transform: uppercase; margin-right: 8px; }
+.scen .yours b { color: var(--red-text); font: 700 11px var(--font); letter-spacing: .16em; text-transform: uppercase; margin-right: 8px; }
+.agenda { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); }
+.agenda a { background: var(--paper); padding: 14px 16px 14px 0; display: flex; gap: 12px; align-items: baseline; color: var(--ink); text-decoration: none; }
+.agenda a:hover b { color: var(--red-text); }
+.agenda a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.agenda span { font-weight: 700; color: var(--red-text); font-variant-numeric: tabular-nums; }
+.agenda b { font-weight: 500; font-size: 15px; }
+
+/* Part */
+.part { display: flex; flex-direction: column; gap: 28px; scroll-margin-top: 16px; }
+.band { background: var(--band); color: var(--band-fg); padding: 32px 32px 30px; display: grid; grid-template-columns: auto 1fr; gap: 8px 28px; align-items: end; }
+.band .num { font-size: clamp(56px, 9vw, 96px); font-weight: 700; letter-spacing: -.05em; line-height: .8; color: var(--red); grid-row: span 2; }
+.band h2 { font-size: clamp(26px, 3.6vw, 38px); line-height: 1.02; color: var(--band-fg); }
+.band p { font-size: 16px; color: var(--band-2); max-width: 64ch; }
+.band p b { color: var(--band-fg); font-weight: 500; }
+.take { display: flex; gap: 14px; align-items: baseline; padding-top: 16px; border-top: 2px solid var(--ink); }
+.take span { font: var(--micro); text-transform: uppercase; letter-spacing: .28em; color: var(--red-text); flex: none; }
+.take p { font-size: 19px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; }
+.st { font: 700 10.5px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.st.works { color: var(--ok); } .st.partly { color: var(--ink-2); } .st.none { color: var(--red-text); }
+
+/* Venn */
+.venns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.venn { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.venn h3 { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.venn h3 small { font-size: 13px; font-weight: 400; color: var(--ink-3); letter-spacing: 0; }
+.svgbox { overflow-x: auto; background: var(--field); box-shadow: 0 1px 2px rgba(11,11,11,.05); }
+.svgbox svg { display: block; width: 100%; min-width: 440px; height: auto; }
+.c-code { fill: var(--v-code); stroke: var(--red); stroke-width: 2; }
+.c-proj { fill: var(--v-proj); stroke: var(--ink-2); stroke-width: 2; }
+.c-hub { fill: var(--v-hub); stroke: var(--ink); stroke-width: 2; }
+.lbl { font: 700 18px var(--font); letter-spacing: -.01em; fill: var(--ink); }
+.lbl-code { fill: var(--red-text); }
+.it { font: 400 14.5px var(--font); fill: var(--ink); }
+.it-b { font: 700 14.5px var(--font); fill: var(--ink); }
+.it-x { font: 700 14.5px var(--font); fill: var(--red-text); }
+.it-s { font: 400 12px var(--font); fill: var(--ink-3); }
+.venn-note { font-size: 14px; color: var(--ink-2); }
+
+/* Scenarios */
+.scens { display: flex; flex-direction: column; gap: 16px; }
+.scen { background: var(--field); box-shadow: 0 1px 2px rgba(11,11,11,.05); padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+.scen-h { display: flex; gap: 16px; align-items: baseline; }
+.scen-h .n { font-size: 26px; font-weight: 700; color: var(--red); letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+.scen-h b { font-size: 21px; letter-spacing: -.02em; line-height: 1.2; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.steps li { display: flex; flex-direction: column; min-width: 0; position: relative; }
+.steps .who { font: 500 10.5px/1 var(--font); letter-spacing: .16em; text-transform: uppercase; padding: 7px 9px; }
+.who.hub { background: var(--hub-bg); color: var(--hub-fg); }
+.who.code { background: var(--red); color: var(--on-red); }
+.who.proj { background: var(--paper-2); color: var(--ink); }
+.who.ext { background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--ink-3); }
+.steps p { font-size: 14px; line-height: 1.4; padding: 10px 9px 0; }
+.steps p::before { counter-increment: none; }
+.steps li + li::before { content: "→"; position: absolute; left: -8px; top: 2px; transform: translateX(-50%); font-size: 14px; color: var(--ink-3); }
+.scen .today { font-size: 13px; color: var(--ink-3); padding-top: 12px; border-top: 1px solid var(--rule); }
+.scen .today b { color: var(--ink-2); font-weight: 700; }
+
+/* Graph */
+.graph { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: start; }
+.g-node-code { fill: var(--red); } .g-node-proj { fill: var(--paper-2); } .g-node-hub { fill: var(--hub-bg); } .g-node-cust { fill: var(--paper); stroke: var(--ink-3); stroke-width: 1; }
+.g-t-light { fill: var(--on-red); } .g-t-hub { fill: var(--hub-fg); } .g-t-ink { fill: var(--ink); } .g-t-mute { fill: var(--ink-2); }
+.g-big { font: 700 19px var(--font); letter-spacing: -.01em; }
+.g-small { font: 500 10px var(--font); letter-spacing: .2em; text-transform: uppercase; }
+.g-mid { font: 500 14px var(--font); }
+.e-works { stroke: var(--ink); stroke-width: 2.5; fill: none; }
+.e-partly { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 8 5; fill: none; }
+.e-none { stroke: var(--red); stroke-width: 2.5; stroke-dasharray: 2 6; stroke-linecap: round; fill: none; }
+.e-num { fill: var(--field); stroke: var(--ink); stroke-width: 1.2; }
+.e-num-t { font: 700 12px var(--font); fill: var(--ink); }
+.keyrow { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--ink-2); }
+.keyrow svg { vertical-align: middle; margin-right: 6px; }
+.links { display: flex; flex-direction: column; }
+.links div { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.links .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.links p { font-size: 15px; }
+
+/* Alone */
+.alone { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.card { display: flex; flex-direction: column; min-width: 0; }
+.card .top { padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
+.card .top span { font: var(--micro); letter-spacing: .24em; text-transform: uppercase; opacity: .85; }
+.card .top b { font-size: 24px; letter-spacing: -.03em; }
+.k-hub .top { background: var(--hub-bg); color: var(--hub-fg); }
+.k-code .top { background: var(--red); color: var(--on-red); }
+.k-proj .top { background: var(--paper-2); color: var(--ink); }
+.card .body { background: var(--field); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.card .body p { font-size: 16px; line-height: 1.4; }
+.verdict { font: 700 12px var(--font); letter-spacing: .14em; text-transform: uppercase; padding-top: 10px; border-top: 1px solid var(--ink); margin-top: auto; }
+.verdict.weak { color: var(--red-text); }
+
+/* Versus */
+.vs-lead { font-size: clamp(22px, 3vw, 30px); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; max-width: 30ch; text-wrap: balance; }
+.vs-lead span { color: var(--red); }
+.vs { display: flex; flex-direction: column; }
+.vs-head, .vs-row { display: grid; grid-template-columns: 36px 1fr 1fr 96px; gap: 20px; align-items: baseline; }
+.vs-head { padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+.vs-head span { font: var(--micro); text-transform: uppercase; letter-spacing: .22em; color: var(--ink-2); }
+.vs-head .us { color: var(--red-text); }
+.vs-row { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.vs-row .n { font-size: 22px; font-weight: 700; color: var(--red); line-height: 1; font-variant-numeric: tabular-nums; }
+.vs-row .them { font-size: 15px; color: var(--ink-2); }
+.vs-row .ours b { display: block; font-size: 17px; letter-spacing: -.01em; line-height: 1.25; margin-bottom: 4px; }
+.vs-row .ours p { font-size: 15px; }
+.vs-row .them b { display: none; }
+.fair { font-size: 14px; color: var(--ink-2); max-width: 72ch; background: var(--paper-2); padding: 16px 18px; }
+.fair b { color: var(--ink); }
+
+/* Rules */
+.rules { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.rule-i { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.rule-i .num { font-size: 28px; font-weight: 700; letter-spacing: -.03em; color: var(--red); line-height: 1; font-variant-numeric: tabular-nums; }
+.rule-i b { display: block; font-size: 18px; letter-spacing: -.01em; line-height: 1.25; margin-bottom: 4px; }
+.rule-i p { font-size: 15px; color: var(--ink-2); }
+
+/* Settings */
+.sets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.set { background: var(--field); padding: 20px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 1px 2px rgba(11,11,11,.05); }
+.set-h { display: flex; gap: 10px; align-items: center; }
+.sw { width: 14px; height: 14px; flex: none; }
+.sw.hub { background: var(--hub-bg); } .sw.code { background: var(--red); } .sw.proj { background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--ink-3); }
+.set .scope { font-size: 14px; color: var(--ink-3); }
+.set ul { margin: 0; padding: 0; list-style: none; }
+.set li { font-size: 15px; padding: 8px 0; border-bottom: 1px solid var(--rule); line-height: 1.35; }
+.ladder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.ladder div { padding: 12px 16px; font-size: 14px; }
+.ladder div:nth-child(1) { background: var(--hub-bg); color: var(--hub-fg); }
+.ladder div:nth-child(2) { background: var(--paper-2); }
+.ladder div:nth-child(3) { background: var(--red); color: var(--on-red); }
+.ladder b { display: block; font-size: 15px; }
+
+/* Questions */
+.qs { display: flex; flex-direction: column; }
+.qs > div { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.qs .l { font-size: 28px; font-weight: 700; color: var(--red); line-height: 1; }
+.qs b { display: block; font-size: 19px; letter-spacing: -.01em; line-height: 1.3; }
+.qs p { font-size: 15px; color: var(--ink-2); margin-top: 2px; }
+footer { font-size: 13px; color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: 14px; }
+
+@media (max-width: 900px) {
+  .venns, .graph, .rules, .alone, .sets { grid-template-columns: 1fr; }
+  .agenda { grid-template-columns: 1fr 1fr; }
+  .steps { grid-auto-flow: row; grid-auto-columns: auto; }
+  .steps li { display: grid; grid-template-columns: 118px 1fr; align-items: start; }
+  .steps p { padding: 6px 0 0 12px; }
+  .steps li + li::before { content: none; }
+  .vs-head { display: none; }
+  .vs-row { grid-template-columns: 32px 1fr; gap: 8px 14px; }
+  .vs-row .them, .vs-row .ours, .vs-row .st { grid-column: 2; }
+  .vs-row .them b { display: inline; color: var(--ink); font-weight: 700; font-size: 13px; }
+}
+@media (max-width: 520px) {
+  .agenda { grid-template-columns: 1fr; }
+  .band { grid-template-columns: 1fr; padding: 24px 20px; }
+  .band .num { grid-row: auto; }
+  .take { flex-direction: column; gap: 6px; }
+  .ladder { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* Rule details */
+:root { --blue: #2E7EBB; --blue-text: #1D5C8F; --ins: rgba(47,107,79,.14); --del: rgba(226,27,22,.10); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --blue: #4A97D2; --blue-text: #85BFEA; --ins: rgba(111,191,148,.18); --del: rgba(232,65,59,.18); } }
+:root[data-theme="dark"] { --blue: #4A97D2; --blue-text: #85BFEA; --ins: rgba(111,191,148,.18); --del: rgba(232,65,59,.18); }
+.details { display: flex; flex-direction: column; gap: 16px; }
+.detail .split + .split { margin-top: 10px; }
+.qn { display: grid; place-items: center; width: 22px; height: 22px; background: var(--red); color: var(--on-red); font: 700 11px var(--font); flex: none; }
+.ac { background: var(--paper); box-shadow: 0 1px 0 var(--rule), 0 14px 36px rgba(11,11,11,.12); display: flex; flex-direction: column; min-width: 0; }
+.ac-sec { position: relative; padding: 14px 16px 14px 48px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 8px; }
+.ac-sec > .qn { position: absolute; left: 14px; top: 15px; }
+.ac-title { font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.ac-attr p { font-size: 15px; line-height: 1.4; }
+.ac-attr u { font-weight: 500; text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
+.ac-attr small { font-size: 12px; color: var(--ink-3); }
+.ac-row { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.ac-ico { width: 22px; height: 22px; display: grid; place-items: center; font: 700 12px var(--font); }
+.ac-ico.ok { background: var(--ins); color: var(--ok); }
+.ac-ico.stop { background: var(--del); color: var(--red-text); }
+.ac-k { display: block; font: 700 10.5px var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 2px; }
+.ac-row p { font-size: 14px; line-height: 1.4; }
+.ac-link { color: var(--blue-text); text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.ac-btn { display: flex; flex-direction: column; gap: 3px; text-align: left; border: 0; padding: 12px 14px; cursor: pointer; font-family: var(--font); }
+.ac-btn b { font-size: 14px; }
+.ac-btn span { font-size: 13px; line-height: 1.35; }
+.ac-yes { background: var(--ink); color: var(--paper); }
+.ac-yes:hover { background: var(--red); color: var(--on-red); }
+.ac-no { background: var(--field); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+.ac-no span { color: var(--ink-2); }
+.ac-no:hover { background: var(--paper-2); }
+.ac-btn:focus-visible, .ac-send:focus-visible, .ac-alt input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.ac-alt { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.ac-alt label { display: flex; flex-direction: column; gap: 1px; }
+.ac-alt label b { font-size: 14px; }
+.ac-alt label span { font-size: 12px; color: var(--ink-3); }
+.ac-alt-row { display: flex; gap: 6px; }
+.ac-alt input { flex: 1; min-width: 0; font: 14px var(--font); padding: 9px 10px; border: 0; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--ink-3); background: var(--field); color: var(--ink); }
+.ac-send { font: 700 13px var(--font); border: 0; padding: 9px 12px; background: var(--paper-2); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.ac-foot { font: 500 10.5px var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); padding: 8px 16px; }
+.apc-wrap { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; margin-bottom: 12px; }
+.stage { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.stage-h { display: flex; gap: 10px; align-items: center; }
+.stage-n { display: grid; place-items: center; width: 24px; height: 24px; background: var(--ink); color: var(--paper); font: 700 12px var(--font); }
+.stage-h b { font-size: 17px; letter-spacing: -.01em; }
+.stage-d { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; min-height: 3.2em; }
+.three .apc { padding: 22px; gap: 12px; }
+.three .apc-title { font-size: 20px; }
+.three .apc-attr { font-size: 15px; }
+.three .apc-ctx { padding: 14px 16px; }
+.three .apc-ctx p { font-size: 14px; }
+.arow-list { background: var(--field); border-radius: 16px; box-shadow: 0 0 0 1px var(--rule), 0 12px 32px rgba(11,11,11,.08); overflow: hidden; }
+.arow { display: grid; grid-template-columns: 10px 1fr 12px; gap: 10px; align-items: start; padding: 14px 16px; border-bottom: 1px solid var(--rule); cursor: pointer; }
+.arow:last-child { border-bottom: 0; }
+.arow:hover { background: var(--paper); }
+.arow.is-sel { background: var(--paper); box-shadow: inset 3px 0 0 var(--ink); }
+.arow .agent-mark { margin: 5px 0 0; }
+.arow p { font-size: 14px; line-height: 1.35; color: var(--ink-2); }
+.arow p b { color: var(--ink); }
+.arow small { display: block; margin-top: 4px; font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.arow .u { color: var(--blue-text); }
+.arow .risk { color: var(--red-text); font-weight: 700; }
+.chev { font-size: 18px; color: var(--ink-3); line-height: 1; margin-top: 2px; }
+.apc-sm { position: relative; cursor: pointer; transition: box-shadow 120ms; }
+.apc-sm:hover { box-shadow: 0 0 0 1px var(--ink-3), 0 12px 32px rgba(11,11,11,.10); }
+.apc-sm .apc-title { padding-right: 40px; }
+.apc-expand { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.apc-expand svg { width: 18px; height: 18px; }
+.apc-expand:hover { background: var(--paper-2); color: var(--ink); }
+.apc-expand:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.apc-hint { font-size: 12px; color: var(--ink-3); text-align: center; padding-top: 2px; }
+.apc-hint::after { content: " ▾"; }
+.apc-sm.is-open .apc-hint::after { content: " ▴"; }
+.apc-modal { position: fixed; inset: 0; z-index: 50; background: rgba(11,11,11,.55); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.apc-modal[hidden] { display: none; }
+.apc-modal-box { background: var(--paper); border-radius: 18px; width: min(560px, 100%); max-height: 100%; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+.apc-modal-top { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; }
+.apc-modal-top span { font: 500 11px var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.apc-modal-top button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: var(--paper-2); color: var(--ink); cursor: pointer; font-size: 14px; }
+.apc-modal-top button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.apc-history { align-self: center; font-size: 13px; color: var(--blue-text); text-decoration: none; padding: 4px 0 6px; }
+.apc-history:hover { text-decoration: underline; text-underline-offset: 3px; }
+.apc-sm .apc-why { font-size: 14px; }
+.apc-sm .apc-task { padding: 8px 12px; }
+.apc-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.apc-mini { font: 700 14px var(--font); border: 0; border-radius: 10px; padding: 12px 10px; cursor: pointer; }
+.apc-mini.apc-yes { margin-top: 0; }
+.apc-toggle { align-self: flex-start; font: 500 13px var(--font); color: var(--blue-text); background: none; border: 0; padding: 2px 0; cursor: pointer; }
+.apc-toggle::after { content: " ▾"; }
+.apc-toggle[aria-expanded="true"]::after { content: " ▴"; }
+.apc-toggle:focus-visible, .apc-mini:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.apc-more { display: flex; flex-direction: column; gap: 10px; }
+.apc-more[hidden] { display: none; }
+@media (max-width: 1000px) { .three { grid-template-columns: 1fr; max-width: 520px; } .stage-d { min-height: 0; } }
+.apc { background: var(--field); border-radius: 16px; box-shadow: 0 0 0 1px var(--rule), 0 12px 32px rgba(11,11,11,.08); padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.apc-title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
+.apc-attr { font-size: 16px; color: var(--ink-2); line-height: 1.45; margin-top: -4px; }
+.apc-attr b { color: var(--ink); font-weight: 700; }
+:root { --approve: #2F6B4F; --approve-hover: #24543E; --approve-fg: #FBF8F1; --reject-bg: rgba(226,27,22,.07); --reject-line: rgba(226,27,22,.45); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --approve: #2E7D57; --approve-hover: #379467; --approve-fg: #FBF8F1; --reject-bg: rgba(232,65,59,.12); --reject-line: rgba(232,65,59,.55); } }
+:root[data-theme="dark"] { --approve: #2E7D57; --approve-hover: #379467; --approve-fg: #FBF8F1; --reject-bg: rgba(232,65,59,.12); --reject-line: rgba(232,65,59,.55); }
+.apc-why { font-size: 15px; line-height: 1.5; color: var(--ink-2); padding-left: 12px; box-shadow: inset 2px 0 0 var(--red); }
+.apc-why .apc-k { margin-bottom: 2px; }
+.apc-task { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; text-decoration: none; color: var(--ink); font-size: 14px; padding: 10px 14px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--rule); }
+.apc-task span { font-size: 12px; color: var(--ink-3); }
+.apc-task b { font-weight: 700; color: var(--blue-text); }
+.apc-task:hover b, .apc-docs a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.apc-ext { width: 10px; height: 10px; color: var(--blue-text); flex: none; align-self: center; }
+.apc-ctx { background: var(--paper); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--rule); padding: 18px 20px; display: flex; flex-direction: column; }
+.apc-docs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.apc-docs .apc-k { margin: 0 4px 0 0; }
+.apc-docs a { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--blue-text); text-decoration: none; background: var(--field); padding: 6px 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--rule); }
+.apc-doc { width: 14px; height: 14px; color: var(--ink-2); }
+.apc-alt-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+.apc-k { display: block; font: 700 11px var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.apc-ctx p { font-size: 15.5px; line-height: 1.5; color: var(--ink-2); }
+.apc-hr { border: 0; border-top: 1px solid var(--rule); margin: 8px 0 6px; width: 100%; }
+.apc-btn { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; text-align: left; border: 0; border-radius: 12px; padding: 16px 18px; cursor: pointer; font-family: var(--font); }
+.apc-bt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.apc-bt b { font-size: 16px; }
+.apc-bt span { font-size: 13.5px; line-height: 1.4; }
+.apc-ico { width: 20px; height: 20px; flex: none; opacity: .8; }
+.apc-yes { background: var(--approve); color: var(--approve-fg); margin-top: 6px; }
+.apc-yes:hover { background: var(--approve-hover); }
+.apc-yes:hover .apc-ico { transform: translateX(3px); }
+.apc-no { background: var(--reject-bg); color: var(--red-text); box-shadow: inset 0 0 0 1px var(--reject-line); }
+.apc-no .apc-bt span { color: var(--ink-2); }
+.apc-no:hover { background: var(--del); }
+.apc-alt { display: flex; gap: 8px; }
+.apc-alt input { flex: 1; min-width: 0; font: 15px var(--font); padding: 13px 16px; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--rule); background: var(--paper); color: var(--ink); }
+.apc-alt input::placeholder { color: var(--ink-3); }
+.apc-send { font: 500 15px var(--font); border: 0; border-radius: 12px; padding: 0 20px; background: var(--field); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; }
+.apc-send:hover { background: var(--paper); }
+.apc-btn:focus-visible, .apc-send:focus-visible, .apc-alt input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.apc-note { font: 500 10.5px var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); padding-left: 4px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) { .apc-ico { transition: transform 120ms cubic-bezier(.7,0,.2,1); } .apc-btn { transition: background 120ms; } }
+@media (max-width: 480px) { .apc { padding: 20px; } }
+.qmap { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.qmap li { display: flex; flex-direction: column; gap: 3px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.qmap i { font-style: normal; font-weight: 700; color: var(--ink); }
+.qmap b { font-size: 15px; }
+.qmap p { font-size: 14px; color: var(--ink-2); line-height: 1.4; }
+.omit { background: var(--paper-2); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.omit p:not(.sub-h) { font-size: 14px; color: var(--ink-2); }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.dcard-task { font-size: 12px; color: var(--ink-2); padding: 8px 14px 0; }
+.agent-mark { display: inline-block; width: 10px; height: 10px; background: var(--blue); margin-right: 6px; }
+.open { font-size: 11px; font-weight: 700; color: var(--blue-text); margin-left: 4px; }
+.happens { margin: 4px 14px 4px; padding: 12px; background: var(--field); box-shadow: inset 0 0 0 1px var(--rule); display: flex; flex-direction: column; gap: 10px; }
+.h-lbl { font: 700 10.5px var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+.diff { display: flex; flex-direction: column; gap: 4px; }
+.diff-h { font-size: 12px; color: var(--ink-3); }
+.diff p { font-size: 13px; line-height: 1.4; }
+.diff .cl { font-weight: 700; margin-right: 6px; }
+.diff del { background: var(--del); color: var(--red-text); text-decoration-thickness: 1.5px; padding: 0 3px; }
+.diff ins { background: var(--ins); color: var(--ok); text-decoration: none; font-weight: 700; padding: 0 3px; }
+.then { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+.then span { background: var(--paper-2); padding: 5px 8px; }
+.then i { font-style: normal; color: var(--ink-3); }
+.dcard dd.warn { color: var(--red-text); font-weight: 700; }
+.inbox { background: var(--paper); box-shadow: 0 1px 0 var(--rule), 0 10px 28px rgba(11,11,11,.10); display: flex; flex-direction: column; min-width: 0; }
+.inbox-top { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border-bottom: 1px solid var(--rule); }
+.inbox-top b { font-size: 15px; }
+.inbox-top span { font-size: 12px; color: var(--ink-3); }
+.inbox .seg { display: flex; flex-wrap: wrap; gap: 3px; background: var(--paper-2); padding: 3px; margin: 10px 14px; }
+.inbox .seg button { font: 500 12px var(--font); border: 0; padding: 7px 10px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.inbox .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.inbox .seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.ib-group { padding: 0 14px 6px; }
+.ib-gh { display: flex; justify-content: space-between; padding: 10px 0 6px; border-bottom: 1px solid var(--ink); font: 700 11px var(--font); letter-spacing: .12em; text-transform: uppercase; }
+.ib-gh i { font-style: normal; color: var(--ink-3); }
+.ib-item { padding: 8px 0; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
+.ib-item b { font-size: 13.5px; font-weight: 500; }
+.ib-item small { font-size: 12px; color: var(--ink-3); }
+.ib-note { font-size: 12px; color: var(--ink-3); padding: 8px 14px 12px; }
+.tree { background: var(--paper); box-shadow: 0 1px 0 var(--rule), 0 10px 28px rgba(11,11,11,.10); padding: 16px; min-width: 0; }
+.tree .ib-note { padding: 10px 0 0; }
+.tree-goal { background: var(--ink); color: var(--paper); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.tree-goal span { font: 500 10.5px var(--font); letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
+.tree-goal b { font-size: 16px; }
+.tree-goal small { font-size: 12px; opacity: .8; }
+.tree ol { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--ink-3); margin-left: 10px; }
+.tree > ol { margin-top: 0; padding-top: 6px; }
+.tree li { position: relative; padding: 8px 0 4px 12px; display: flex; flex-direction: column; gap: 1px; }
+.tree li::before { content: ""; position: absolute; left: -18px; top: 18px; width: 26px; height: 2px; background: var(--ink-3); }
+.tree li::after { content: ""; position: absolute; left: 6px; top: 14px; width: 9px; height: 9px; background: var(--ink-3); }
+.tree li > b, .tree li > small, .tree li > p, .tree li > .t-k { padding-left: 12px; }
+.tree li > b { font-size: 13.5px; line-height: 1.3; }
+.tree li > small { font-size: 12px; color: var(--ink-3); }
+.tree li > p { font-size: 12px; color: var(--ink-2); }
+.t-k { font: 700 10px var(--font); letter-spacing: .16em; text-transform: uppercase; }
+.t-run::after { background: var(--blue); } .t-run > .t-k { color: var(--blue-text); }
+.t-yes::after { background: var(--ok); } .t-yes > .t-k { color: var(--ok); }
+.t-no::after { background: var(--red); } .t-no > .t-k { color: var(--red-text); }
+.t-skill::after { background: var(--ink-2); } .t-skill > .t-k { color: var(--ink-2); }
+.t-done::after { background: var(--ink); width: 11px; height: 11px; } .t-done > .t-k { color: var(--ink); }
+.tree li ol { margin-top: 4px; }
+.detail { background: var(--field); box-shadow: 0 1px 2px rgba(11,11,11,.05); padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.detail-h { display: flex; gap: 12px; align-items: baseline; }
+.detail-h .num { font-size: 24px; font-weight: 700; color: var(--red); line-height: 1; }
+.detail-h b { font-size: 17px; letter-spacing: -.01em; line-height: 1.25; }
+.detail .lead { font-size: 14px; color: var(--ink-2); }
+.dcard { background: var(--paper); box-shadow: 0 1px 0 var(--rule), 0 10px 28px rgba(11,11,11,.10); }
+.dcard-top { background: var(--ink); color: var(--paper); padding: 10px 14px; font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; }
+.dcard-top span { font-weight: 400; opacity: .75; font-size: 12px; }
+.dcard dl { margin: 0; padding: 4px 14px 12px; display: grid; grid-template-columns: 92px 1fr; gap: 0 10px; }
+.dcard dt, .dcard dd { padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 13px; line-height: 1.35; }
+.dcard dt { font: 500 10.5px/1.6 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.dcard dd { margin: 0; }
+.dcard .btns { display: flex; gap: 6px; padding: 0 14px 14px; }
+.dcard .btns span { font-size: 12px; font-weight: 700; padding: 6px 12px; }
+.dcard .yes { background: var(--ink); color: var(--paper); }
+.dcard .no { box-shadow: inset 0 0 0 1px var(--ink-3); }
+.dtest { font-size: 13px; color: var(--ink-2); }
+.dtest b { color: var(--ink); }
+.logcols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.logcols h4 { margin: 0 0 6px; font: 700 11px var(--font); letter-spacing: .16em; text-transform: uppercase; }
+.logcols .y h4 { color: var(--ok); } .logcols .n h4 { color: var(--red-text); }
+.logcols ul { margin: 0; padding: 0; list-style: none; }
+.logcols li { font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--rule); line-height: 1.35; }
+.detail ul.plain { margin: 0; padding: 0; list-style: none; }
+.detail ul.plain li { font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--rule); line-height: 1.35; }
+.detail ul.plain li b { font-weight: 700; }
+.chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.chain li { font-size: 13px; padding: 8px 10px; background: var(--paper-2); line-height: 1.35; }
+.chain li:last-child { background: var(--ink); color: var(--paper); }
+.chain li + li { position: relative; }
+.sub-h { font: 700 11px var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .logcols { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<div class="wrap" style="gap:32px">
+  <header>
+    <div class="frame"><span class="micro">Teqneo</span><span class="rule"></span><span class="micro">Approval card · prototype</span></div>
+    <h1 style="font-size:clamp(34px,5vw,52px)">The approval card</h1>
+    <p class="lede">How an agent asks a person for approval, in three sizes. Example data only. The spec is in README.md next to this file.</p>
+  </header>
+  <div class="details">
+      <!-- Rule 10 -->
+      <div class="detail">
+        <div class="detail-h"><span class="num">10</span><b>The approval card</b></div>
+        <p class="lead">Every approval belongs to a task, and every line on the card answers one of four questions. Everything else is left off. The same approval comes in three sizes: a row in a list, a folded card, and a folded-out card. Click "Show details" on the folded card to open it.</p>
+        <div class="three">
+          <div class="stage">
+            <div class="stage-h"><span class="stage-n">1</span><b>In a list</b></div>
+            <p class="stage-d">Enough to sort and pick: who is asking, for what, on which task, and by when.</p>
+            <div class="arow-list" aria-label="Example: approvals as rows in a list">
+              <div class="arow is-sel"><span class="agent-mark"></span><div><p><b>Legal agent</b> needs approval to send contract v4 to Nordbank</p><small><span class="u">Review the Nordbank contract</span> · Due Fri</small></div><span class="chev" aria-hidden="true">›</span></div>
+              <div class="arow"><span class="agent-mark"></span><div><p><b>Secretary</b> needs approval to create 4 tasks from Monday's meeting</p><small><span class="u">Weekly brief, 30 Nov</span> · Today</small></div><span class="chev" aria-hidden="true">›</span></div>
+              <div class="arow"><span class="agent-mark"></span><div><p><b>Finance agent</b> needs approval to send a payment reminder</p><small><span class="u">Chase overdue invoices</span> · Two people</small></div><span class="chev" aria-hidden="true">›</span></div>
+            </div>
+          </div>
+
+          <div class="stage">
+            <div class="stage-h"><span class="stage-n">2</span><b>Folded</b></div>
+            <p class="stage-d">Enough to decide a simple case. Click the card to unfold it in place. The button in the top-right corner expands it to show everything.</p>
+            <div class="apc apc-sm" id="apc-fold" aria-label="Example: folded approval card. Click to unfold">
+              <button type="button" class="apc-expand" id="apc-expand" aria-label="Expand: show all information"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3.5h4.5V8M16.5 3.5 11 9M8 16.5H3.5V12M3.5 16.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <h4 class="apc-title">Client contract: Nordbank</h4>
+              <p class="apc-attr"><b>Legal agent</b> needs approval to <b>send contract v4 to Nordbank's legal team</b>.</p>
+              <p class="apc-why">Anything sent to a client needs approval, and an email can't be recalled.</p>
+              <a class="apc-task" href="#" onclick="return false"><span>Task</span><b>Review the Nordbank contract</b><svg class="apc-ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <div class="apc-more" id="apc-more" hidden>
+                <div class="apc-ctx">
+                  <span class="apc-k">Last step completed</span>
+                  <p>Revised the contract using the client's comments and our contract skill. Three clauses changed: liability, notice period and data processing.</p>
+                  <div class="apc-docs"><span class="apc-k">Produced</span><a href="#" onclick="return false"><svg class="apc-doc" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.5h4.5l2.5 2.5v8.5h-7z M8 1.5v2.5h2.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Contract v4<svg class="apc-ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="#" onclick="return false"><svg class="apc-doc" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.5h4.5l2.5 2.5v8.5h-7z M8 1.5v2.5h2.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Summary of the 3 changes<svg class="apc-ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+                </div>
+              </div>
+              <div class="apc-row2">
+                <button type="button" class="apc-mini apc-yes">Approve and send</button>
+                <button type="button" class="apc-mini apc-no">Reject and hold</button>
+              </div>
+              <div class="apc-more" id="apc-more2" hidden>
+                <div class="apc-alt-wrap"><label for="ac-suggest-2" class="apc-k">Or tell the agent what to do instead</label><div class="apc-alt"><input id="ac-suggest-2" type="text"><button type="button" class="apc-send">Send</button></div></div>
+              </div>
+              <span class="apc-hint" id="apc-hint">Click to see the last step and what it produced</span>
+            </div>
+          </div>
+
+          <div class="stage">
+            <div class="stage-h"><span class="stage-n">3</span><b>Expanded</b></div>
+            <p class="stage-d">What the corner button opens: all information about the approval in one view, including the full effect of each button.</p>
+            <div class="apc" id="apc-full" aria-label="Example: expanded approval card">
+              <h4 class="apc-title">Client contract: Nordbank</h4>
+              <p class="apc-attr"><b>Legal agent</b> needs approval to <b>send contract v4 to Nordbank's legal team</b>.</p>
+              <p class="apc-why"><span class="apc-k">Why approval is needed</span>Anything sent to a client needs a person's approval, and an email can't be recalled once it is sent.</p>
+              <a class="apc-task" href="#" onclick="return false"><span>Task in Teqneo Projects</span><b>Review the Nordbank contract</b><svg class="apc-ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <div class="apc-ctx">
+                <span class="apc-k">Last step completed</span>
+                <p>Revised the contract using the client's comments and our contract skill. Three clauses changed: liability, notice period and data processing.</p>
+                <div class="apc-docs"><span class="apc-k">Produced</span><a href="#" onclick="return false"><svg class="apc-doc" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.5h4.5l2.5 2.5v8.5h-7z M8 1.5v2.5h2.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Contract v4<svg class="apc-ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="#" onclick="return false"><svg class="apc-doc" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.5h4.5l2.5 2.5v8.5h-7z M8 1.5v2.5h2.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Summary of the 3 changes<svg class="apc-ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+              </div>
+              <button type="button" class="apc-btn apc-yes"><span class="apc-bt"><b>Approve</b><span>Emails contract v4 to Nordbank's legal team and marks the task done.</span></span><svg class="apc-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="apc-btn apc-no"><span class="apc-bt"><b>Reject</b><span>The agent stops and the task is put on hold. Nothing is sent.</span></span><svg class="apc-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.3 7.4v5.2M11.7 7.4v5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+              <div class="apc-alt-wrap"><label for="ac-suggest" class="apc-k">Or tell the agent what to do instead</label><div class="apc-alt"><input id="ac-suggest" type="text"><button type="button" class="apc-send">Send</button></div></div>
+            </div>
+          </div>
+        </div>
+        <script>
+        (function () {
+          const card = document.getElementById("apc-fold");
+          const parts = [document.getElementById("apc-more"), document.getElementById("apc-more2")];
+          const hint = document.getElementById("apc-hint");
+          card.addEventListener("click", e => {
+            if (e.target.closest("button, a, input, label")) return;
+            const open = parts[0].hidden;
+            parts.forEach(p => p.hidden = !open);
+            hint.textContent = open ? "Click to fold" : "Click to see the last step and what it produced";
+            card.classList.toggle("is-open", open);
+          });
+          const modal = document.getElementById("apc-modal");
+          const body = document.getElementById("apc-modal-body");
+          const close = document.getElementById("apc-modal-close");
+          let last = null;
+          document.getElementById("apc-expand").addEventListener("click", () => {
+            last = document.activeElement;
+            const full = document.getElementById("apc-full").cloneNode(true);
+            full.removeAttribute("id");
+            full.querySelectorAll("[id]").forEach(n => n.id = n.id + "-m");
+            full.querySelectorAll("label[for]").forEach(l => l.htmlFor = l.htmlFor + "-m");
+            body.replaceChildren(full);
+            modal.hidden = false;
+            close.focus();
+          });
+          function shut() { modal.hidden = true; body.replaceChildren(); if (last) last.focus(); }
+          close.addEventListener("click", shut);
+          modal.addEventListener("click", e => { if (e.target === modal) shut(); });
+          document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) shut(); });
+        })();
+        </script>
+        <div class="apc-modal" id="apc-modal" hidden>
+          <div class="apc-modal-box" role="dialog" aria-modal="true" aria-label="Approval, expanded">
+            <div class="apc-modal-top"><span>Approval · all information</span><button type="button" id="apc-modal-close" aria-label="Close">✕</button></div>
+            <div id="apc-modal-body"></div>
+            <a class="apc-history" href="#" onclick="return false">See the full history of this task →</a>
+          </div>
+        </div>
+        <div class="split">
+          <div class="stack">
+            <p class="sub-h">What each part answers</p>
+            <ol class="qmap">
+              <li><b>What is this?</b><p><i>The title</i> names the area of work, so you know where you are before reading anything else.</p></li>
+              <li><b>Who is asking, and for what?</b><p><i>"[Agent] needs approval to [action]".</i> One sentence with the agent and the exact action it wants to take. That matters when several agents are running at once.</p></li>
+              <li><b>Why did it stop?</b><p><i>Right under the action:</i> the exact rule that made the agent stop. Then <i>the grey box</i> shows the last step it completed, with links to anything it produced. <i>The task link</i> opens the task in Teqneo Projects.</p></li>
+              <li><b>What happens when I click?</b><p><i>Green approves, red rejects,</i> and each says what it will do in the real world. Rejecting is safe: the agent stops and nothing is lost. If the agent is almost right, <i>tell it what to do instead</i> rather than starting over.</p></li>
+            </ol>
+          </div>
+          <div class="stack">
+            <div class="omit">
+              <p class="sub-h">Left off on purpose</p>
+              <p>Raw data, confidence scores, timestamps and the full decision tree. They are one click away on the task (the task's history), but they don't help you decide.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="inbox" aria-label="Example approvals inbox">
+            <div class="inbox-top"><b>Approvals</b><span>6 waiting</span></div>
+            <div class="seg" role="group" aria-label="Group approvals by">
+              <button type="button" data-g="task" aria-pressed="true">Task</button>
+              <button type="button" data-g="due" aria-pressed="false">Deadline</button>
+                            <button type="button" data-g="who" aria-pressed="false">Who decides</button>
+            </div>
+            <div id="ib-list"></div>
+            <p class="ib-note">Example data. Each item opens its approval card.</p>
+          </div>
+          <div class="stack">
+            <p class="sub-h">Many approvals at once</p>
+            <ul class="plain">
+              <li><b>Grouped by task by default.</b> Approvals for the same task sit together, so you decide them in one go and in context.</li>
+              <li><b>Regroup when you need to.</b> By deadline when time is short. By who decides when a second person has to sign.</li>
+              <li><b>Always tied to a task.</b> An agent can't ask for approval on something that doesn't belong to a task in a project.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="dtest"><b>Test:</b> does every line answer one of the four questions, and could you decide without opening anything else? If not, the card isn't ready to send.</p>
+      </div>
+      <script>
+      (function () {
+        const items = [
+          { a: "Legal agent", t: "Send contract v4 to the client", task: "Nordbank onboarding › Review the Nordbank contract", due: "This week", risk: "Can't be undone", who: "You alone" },
+          { a: "Legal agent", t: "Add a data clause to the contract", task: "Nordbank onboarding › Review the Nordbank contract", due: "This week", risk: "Can be undone", who: "You alone" },
+          { a: "Secretary", t: "Create 4 tasks from Monday's meeting", task: "Teqneo › Weekly brief, 30 Nov", due: "Today", risk: "Can be undone", who: "You alone" },
+          { a: "Product owner", t: "Publish the new website copy", task: "Teqneo › Design and build the website", due: "Later", risk: "Can be undone", who: "You alone" },
+          { a: "Context steward", t: "Change the contract skill", task: "Teqneo › Keep the contract skill up to date", due: "This week", risk: "Can be undone", who: "Two people" },
+          { a: "Finance agent", t: "Send a payment reminder to a client", task: "Finance › Chase overdue invoices", due: "Today", risk: "Can't be undone", who: "Two people" }
+        ];
+        const order = { due: ["Today", "This week", "Later"], risk: ["Can't be undone", "Can be undone"], who: ["Two people", "You alone"] };
+        const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+        const list = document.getElementById("ib-list");
+        function render(g) {
+          const groups = {};
+          items.forEach(i => (groups[i[g]] = groups[i[g]] || []).push(i));
+          const names = order[g] ? order[g].filter(n => groups[n]) : Object.keys(groups);
+          list.innerHTML = names.map(n => `<div class="ib-group"><div class="ib-gh"><span>${esc(n)}</span><i>${groups[n].length}</i></div>` +
+            groups[n].map(i => {
+              const meta = [g === "task" ? "" : i.task, g === "due" ? "" : i.due, g === "who" ? "" : i.who].filter(Boolean).join(" · ");
+              return `<div class="ib-item"><b>${esc(i.t)}</b><small><span class="agent-mark"></span>${esc(i.a)} · ${esc(meta)}</small></div>`;
+            }).join("") + `</div>`).join("");
+          document.querySelectorAll(".inbox .seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.g === g)));
+        }
+        document.querySelectorAll(".inbox .seg button").forEach(b => b.addEventListener("click", () => render(b.dataset.g)));
+        render("task");
+      })();
+      </script>
+  </div>
+</div>
+</body>
+</html>
