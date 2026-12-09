@@ -39,6 +39,16 @@ const UNASSIGNED = "__unassigned";
 const WEEKDAY = ["S", "M", "T", "W", "T", "F", "S"];
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
+/** In this view black means in progress. The cards, the progress bar, its
+ *  key, the column headers and the people chips all use these three colours,
+ *  so the black cards explain themselves. Black is kept for that alone:
+ *  today and a picked person are marked in the app's primary colour. */
+const STATUS_COLOR: Record<string, string> = {
+  backlog: "var(--line-strong)",
+  inprogress: "var(--ink)",
+  done: statusVar("done"),
+};
+
 const range = (s: Sprint) => `${fmtD(s.start)} – ${fmtD(s.due)}`;
 const firstName = (name: string) => name.split(/\s+/)[0];
 
@@ -140,7 +150,6 @@ function SprintBoard({
   const board = boardFor(filtered, cal, n, today);
   const inThis = [...board.doing, ...board.todo, ...board.done];
   const dragging = dragId ? ws.tasks.find((t) => t.id === dragId) ?? null : null;
-  const catMap = new Map(ws.categories.map((c) => [c.id, c]));
   const people = peopleOf(ws);
   const colorOf = new Map(people.map((p) => [p.name, p.color]));
 
@@ -216,7 +225,6 @@ function SprintBoard({
 
   const cardProps = (t: Task) => ({
     task: t,
-    catMap,
     colorOf,
     sprint,
     today,
@@ -235,7 +243,7 @@ function SprintBoard({
         items={[
           { label: "Not in a sprint", zone: zones.unplanned },
           { label: "To do", zone: zones.todo },
-          { label: "Working on", zone: zones.doing },
+          { label: "In progress", zone: zones.doing },
           ...(isFuture ? [] : [{ label: "Done", zone: zones.done }]),
           ...board.later.slice(0, 2).map((l) => ({ label: `Sprint ${l.sprint.number}`, zone: laterZone(l.sprint) })),
         ].map((it) => ({ ...it, here: !patchFor(t, it.zone) }))}
@@ -275,21 +283,21 @@ function SprintBoard({
           />
           <div className="grid border-t md:grid-cols-3 md:divide-x max-md:divide-y">
             <Column
-              title="To do" count={board.todo.length} zone={zones.todo}
+              title="To do" color={STATUS_COLOR.backlog} count={board.todo.length} zone={zones.todo}
               over={over} accepts={accepts} dropProps={dropProps}
               empty={isPast ? "Nothing was left to do." : "Drag work here to plan it."}
             >
               {board.todo.map((t) => <Card key={t.id} tone="todo" {...cardProps(t)} />)}
             </Column>
             <Column
-              title="Working on" count={board.doing.length} zone={zones.doing} strong
+              title="In progress" color={STATUS_COLOR.inprogress} count={board.doing.length} zone={zones.doing} strong
               over={over} accepts={accepts} dropProps={dropProps}
-              empty={isPast ? "Nothing was left in progress." : "Nothing started yet. Drag a task here when work begins."}
+              empty={isPast ? "Nothing was left in progress." : "Nothing in progress. Drag a task here when work begins."}
             >
               {board.doing.map((t) => <Card key={t.id} tone="doing" {...cardProps(t)} />)}
             </Column>
             <Column
-              title="Done" count={board.done.length} zone={zones.done}
+              title="Done" color={STATUS_COLOR.done} count={board.done.length} zone={zones.done}
               over={over} accepts={accepts} dropProps={dropProps}
               empty={isFuture ? "Work is marked done in the sprint it finishes in." : "Finished work lands here."}
             >
@@ -418,7 +426,7 @@ function PeopleRow({
             title={hot ? z.hint : `${c.name}: ${doing} in progress, ${todo} to do, ${done} done. Click to pick out their work.`}
             className={cn(
               "flex h-10 items-center gap-2 rounded-full border py-1 pr-3 pl-1 transition",
-              on ? "bg-foreground text-background border-foreground" : "hover:bg-muted bg-[var(--panel)]",
+              on ? "bg-primary/10 border-primary text-primary" : "hover:bg-muted bg-[var(--panel)]",
               hot && "border-primary ring-primary/30 ring-4",
               !hot && accepts(z) && "border-dashed border-[var(--line-strong)]",
               !c.known && "border-dashed",
@@ -430,11 +438,11 @@ function PeopleRow({
             {!hot && (
               <>
                 <span className="flex h-1.5 w-12 gap-px overflow-hidden rounded-full bg-[var(--line-strong)]/50" aria-hidden>
-                  {done > 0 && <span style={{ flexGrow: done, background: statusVar("done") }} />}
-                  {doing > 0 && <span style={{ flexGrow: doing, background: statusVar("inprogress") }} />}
-                  {todo > 0 && <span style={{ flexGrow: todo, background: on ? "var(--ink-faint)" : "var(--line-strong)" }} />}
+                  {done > 0 && <span style={{ flexGrow: done, background: STATUS_COLOR.done }} />}
+                  {doing > 0 && <span style={{ flexGrow: doing, background: STATUS_COLOR.inprogress }} />}
+                  {todo > 0 && <span style={{ flexGrow: todo, background: STATUS_COLOR.backlog }} />}
                 </span>
-                <span className={cn("font-mono text-[12px] tabular-nums", on ? "opacity-80" : "text-muted-foreground")}>{done}/{c.tasks.length}</span>
+                <span className={cn("font-mono text-[12px] tabular-nums", on ? "text-primary" : "text-muted-foreground")}>{done}/{c.tasks.length}</span>
               </>
             )}
           </button>
@@ -537,8 +545,8 @@ function DayStrip({ sprint, today }: { sprint: Sprint; today: string }) {
                 const isToday = d === today;
                 return (
                   <div key={d} className="flex-1" title={new Date(`${d}T12:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}>
-                    <div className={cn("h-2 rounded-full", isToday ? "bg-foreground" : d < today ? "bg-[var(--ink-ghost)]" : "bg-[var(--line-strong)]/60")} />
-                    <div className={cn("mt-1.5 text-center font-mono text-[10.5px]", isToday ? "text-foreground font-semibold" : "text-muted-foreground")}>
+                    <div className={cn("h-2 rounded-full", isToday ? "bg-primary" : d < today ? "bg-[var(--ink-ghost)]" : "bg-[var(--line-strong)]/60")} />
+                    <div className={cn("mt-1.5 text-center font-mono text-[10.5px]", isToday ? "text-primary font-semibold" : "text-muted-foreground")}>
                       {WEEKDAY[new Date(`${d}T12:00`).getDay()]}
                     </div>
                   </div>
@@ -557,7 +565,7 @@ function DayStrip({ sprint, today }: { sprint: Sprint; today: string }) {
 function StatusBar({ counts, total }: { counts: Record<string, number>; total: number }) {
   const parts = ([
     ["done", "done"], ["inprogress", "in progress"], ["backlog", "to do"],
-  ] as const).map(([s, label]) => ({ s, label, n: counts[s] ?? 0, color: s === "backlog" ? "var(--line-strong)" : statusVar(s) }));
+  ] as const).map(([s, label]) => ({ s, label, n: counts[s] ?? 0, color: STATUS_COLOR[s] }));
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3 text-[13px]">
@@ -582,15 +590,18 @@ function StatusBar({ counts, total }: { counts: Record<string, number>; total: n
 // ── columns and cards ───────────────────────────────────────────────────────
 
 function Column({
-  title, count, zone, strong, over, accepts, dropProps, empty, children,
+  title, color, count, zone, strong, over, accepts, dropProps, empty, children,
 }: {
-  title: string; count: number; zone: Zone; strong?: boolean; over: string | null;
+  title: string; color: string; count: number; zone: Zone; strong?: boolean; over: string | null;
   accepts: (z: Zone) => boolean; dropProps: (z: Zone) => Record<string, (e: React.DragEvent) => void>;
   empty: string; children: React.ReactNode;
 }) {
   return (
     <div {...dropProps(zone)} className={cn("flex min-h-[120px] min-w-0 flex-col p-3 transition-colors md:min-h-[220px]", over === zone.key && "bg-primary/5")}>
-      <h3 className={cn("mb-2.5 flex items-baseline gap-2 px-1 text-[13.5px]", strong ? "font-bold" : "text-muted-foreground font-semibold")}>
+      <h3 className={cn("mb-2.5 flex items-center gap-2 px-1 text-[13.5px]", strong ? "font-bold" : "text-muted-foreground font-semibold")}>
+        {/* The same dot as the progress bar's key, so the column, the bar
+            and the cards in it read as one colour. */}
+        <span className="size-2.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden />
         {title}<span className="text-muted-foreground font-mono text-[12px] font-normal tabular-nums">{count}</span>
       </h3>
       <div className="flex flex-1 flex-col gap-2">
@@ -621,14 +632,13 @@ function DropHint({ zone, over, accepts }: { zone: Zone; over: string | null; ac
 type CardTone = "todo" | "doing" | "done" | "waiting";
 
 function Card({
-  task: t, tone, catMap, colorOf, sprint, today, onEdit, draggable, isDragging, dimmed, onDragStart, onDragEnd, menu,
+  task: t, tone, colorOf, sprint, today, onEdit, draggable, isDragging, dimmed, onDragStart, onDragEnd, menu,
 }: {
-  task: Task; tone: CardTone; catMap: Map<string, WorkingSet["categories"][number]>; colorOf: Map<string, string>;
+  task: Task; tone: CardTone; colorOf: Map<string, string>;
   sprint: Sprint; today: string; onEdit: (t: Task) => void; draggable: boolean; isDragging: boolean; dimmed: boolean;
   onDragStart: (e: React.DragEvent) => void; onDragEnd: () => void; menu: React.ReactNode;
 }) {
   const ink = tone === "doing";
-  const cat = t.category ? catMap.get(t.category) : null;
   const late = t.status !== "done" && !!t.end && t.end < today;
   // A due day earns its place only when it says something the column does
   // not: a date other than the sprint's own last day, or one already passed.
@@ -651,10 +661,7 @@ function Card({
       )}
     >
       <div className="flex items-start gap-2">
-        {tone === "done" && <Check className="mt-0.5 size-4 shrink-0" style={{ color: statusVar("done") }} aria-label="Done" />}
-        {tone === "waiting" && t.status === "inprogress" && (
-          <span className="mt-[5px] size-2 shrink-0 rounded-full" style={{ background: statusVar("inprogress") }} title="In progress" />
-        )}
+        {tone === "done" && <Check className="mt-0.5 size-4 shrink-0" style={{ color: STATUS_COLOR.done }} aria-label="Done" />}
         <button
           type="button"
           onClick={() => onEdit(t)}
@@ -674,10 +681,13 @@ function Card({
           "mt-2 flex items-center gap-2 text-[12px]",
           ink ? "text-[color-mix(in_oklch,var(--background)_68%,var(--foreground))]" : "text-muted-foreground",
         )}>
-          {cat && (
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              <span className="size-1.5 shrink-0 rounded-full" style={{ background: accentVar(cat.color) }} />
-              <span className="truncate">{cat.label}</span>
+          {/* Work under way says so in words, on the black card and in the
+              list on the left alike, so black is never left to explain
+              itself. */}
+          {t.status === "inprogress" && (
+            <span className={cn("inline-flex shrink-0 items-center gap-1.5 font-semibold", ink ? "text-background" : "text-foreground")}>
+              <span className={cn("size-1.5 rounded-full", ink ? "bg-background" : "bg-foreground")} aria-hidden />
+              In progress
             </span>
           )}
           {showDue && (
