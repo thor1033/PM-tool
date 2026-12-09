@@ -27,10 +27,10 @@ export default async function AccessDenied() {
         {user?.email ? (
           <>
             You&apos;re signed in as <strong>{user.email}</strong>, which
-            isn&apos;t authorised to use Atlas.
+            isn&apos;t authorised to use Teqneo Projects.
           </>
         ) : (
-          <>This account isn&apos;t authorised to use Atlas.</>
+          <>This account isn&apos;t authorised to use Teqneo Projects.</>
         )}{" "}
         Sign out and try a different Google account.
       </p>

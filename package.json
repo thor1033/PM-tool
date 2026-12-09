@@ -12,7 +12,8 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:studio": "drizzle-kit studio",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "verify:mcp": "tsx scripts/verify-mcp.ts"
+    "verify:mcp": "tsx scripts/verify-mcp.ts",
+    "verify:system-map": "tsx scripts/verify-system-map.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",

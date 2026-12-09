@@ -21,7 +21,7 @@ const fontMono = Spline_Sans_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Atlas — Project Management Hub",
+  title: "Teqneo Projects",
   description:
     "AI-native project delivery hub: kanban, business cases, risks, stakeholders and more.",
 };

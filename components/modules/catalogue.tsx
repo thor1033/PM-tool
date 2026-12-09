@@ -311,7 +311,7 @@ function AddZone({
           </Button>
         </div>
         <p className="text-muted-foreground max-w-sm text-xs">
-          Files stay on your shared drive — Atlas stores the link, not the bytes. Uploads up to 30&nbsp;MB are supported once cloud storage is connected; for now, add the file&rsquo;s drive link below.
+          Files stay on your shared drive — Teqneo Projects stores the link, not the bytes. Uploads up to 30&nbsp;MB are supported once cloud storage is connected; for now, add the file&rsquo;s drive link below.
         </p>
       </div>
 

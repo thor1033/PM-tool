@@ -1,9 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/context";
 import { devAuthEnabled } from "@/lib/auth/dev";
 import { Button } from "@/components/ui/button";
-import { Layers, KanbanSquare, ShieldCheck, Sparkles } from "lucide-react";
+import { KanbanSquare, ShieldCheck, Sparkles } from "lucide-react";
 
 const FEATURES = [
   {
@@ -35,9 +36,10 @@ export default async function Home() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
-        <div className="flex items-center gap-2 font-semibold">
-          <Layers className="text-primary size-5" />
-          <span>Atlas</span>
+        <div className="flex items-center gap-2.5 font-semibold">
+          <Image src="/brand/teqneo-mark.svg" alt="" width={33} height={22} className="dark:hidden" priority />
+          <Image src="/brand/teqneo-mark-paper.svg" alt="" width={33} height={22} className="hidden dark:block" />
+          <span>Teqneo Projects</span>
         </div>
         <div className="flex items-center gap-2">
           <Button asChild>
@@ -47,6 +49,7 @@ export default async function Home() {
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 py-16">
+        <div className="flex items-center justify-between gap-12">
         <div className="max-w-2xl">
           <span className="bg-primary/10 text-primary inline-flex rounded-full px-3 py-1 text-xs font-medium">
             The AI-native project delivery hub
@@ -55,7 +58,7 @@ export default async function Home() {
             Run every client engagement from one intelligent workspace.
           </h1>
           <p className="text-muted-foreground mt-5 text-lg text-pretty">
-            Atlas turns scattered project artefacts into a single source of truth
+            Teqneo Projects turns scattered project artefacts into a single source of truth
             — planned, tracked and drafted with Claude, secured for enterprise.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -63,6 +66,17 @@ export default async function Home() {
               <Link href={signInUrl} prefetch={false}>Sign in with Google</Link>
             </Button>
           </div>
+        </div>
+        {/* Layers from the Teqneo design system: separate documents brought
+            into one stack, which is what the workspace does. */}
+        <Image
+          src="/brand/geo-layers.svg"
+          alt=""
+          width={240}
+          height={250}
+          className="hidden shrink-0 md:block"
+          priority
+        />
         </div>
 
         <div className="mt-20 grid gap-6 sm:grid-cols-3">
@@ -77,7 +91,7 @@ export default async function Home() {
       </main>
 
       <footer className="text-muted-foreground mx-auto w-full max-w-6xl px-6 py-8 text-sm">
-        © {new Date().getFullYear()} Atlas — Project Management Hub
+        © {new Date().getFullYear()} Teqneo
       </footer>
     </div>
   );

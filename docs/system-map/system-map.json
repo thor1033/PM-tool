@@ -1,0 +1,690 @@
+{
+  "version": 1,
+  "updated": "2026-11-28",
+  "status": "draft",
+  "statusNote": "Draft written from the founders' meeting of 28 Nov 2026. Not yet agreed by both founders. The hub entries come from task records, not from the hub itself, and need Thor's check.",
+  "product": {
+    "name": "Teqneo",
+    "promise": "One product: an engine that knows, and two places to use it, one for doing and one for tracking.",
+    "test": "Anyone should be able to say in one breath where one system stops and the next starts."
+  },
+  "systems": [
+    {
+      "id": "hub",
+      "name": "The hub",
+      "verb": "Know",
+      "role": "What the firm knows, which agents exist, and what each one is allowed to touch.",
+      "surface": "A web admin for setting things up, plus the services every other system calls. Runs in the customer's environment.",
+      "dailyScreen": false,
+      "repo": "The hub repository (maintained by Thor)",
+      "outOfScope": [
+        "A task list of its own",
+        "Being the place where people approve agent actions",
+        "Being the place where people talk to agents day to day"
+      ]
+    },
+    {
+      "id": "code",
+      "name": "Teqneo Code",
+      "verb": "Do",
+      "role": "Where a person works with agents and says yes or no to what they do.",
+      "surface": "Desktop app.",
+      "dailyScreen": true,
+      "repo": "The Teqneo Code repository",
+      "outOfScope": [
+        "Storing knowledge, skills or agent definitions of its own",
+        "Storing tasks of its own",
+        "Settings that change what other people or agents may do"
+      ]
+    },
+    {
+      "id": "plan",
+      "name": "The plan",
+      "aka": "Teqneo Projects",
+      "verb": "Track",
+      "role": "What we have committed to, who owns it and when it is due. Open in a browser to anyone, including people who never install Code.",
+      "surface": "Web app.",
+      "dailyScreen": true,
+      "repo": "PM-tool",
+      "outOfScope": [
+        "Calling an AI model directly",
+        "Company knowledge that is not about a task (strategy, packages, glossary)",
+        "Engagement documents such as business cases and KPIs"
+      ]
+    }
+  ],
+  "rules": [
+    { "id": "stored", "when": "Agents store it and reuse it", "home": "hub" },
+    { "id": "decide", "when": "A person reads it and decides", "home": "code" },
+    { "id": "due", "when": "It has an owner and a due date", "home": "plan" },
+    { "id": "customer", "when": "The customer already has it", "home": "hub", "note": "Connect to it through the hub. Never copy or migrate it." },
+    { "id": "one-owner", "when": "Always", "home": null, "note": "Every function has exactly one owner. Other systems may show it or feed it, but they keep no copy of their own." }
+  ],
+  "groups": [
+    { "id": "knowledge", "name": "Knowledge" },
+    { "id": "agents", "name": "Agents and skills" },
+    { "id": "access", "name": "Connections and access" },
+    { "id": "oversight", "name": "Approvals and oversight" },
+    { "id": "planning", "name": "Planning and tracking" },
+    { "id": "engagement", "name": "Consultancy material" },
+    { "id": "building", "name": "Building" }
+  ],
+  "capabilities": [
+    {
+      "id": "knowledge.company",
+      "group": "knowledge",
+      "name": "Company knowledge: documents and collections",
+      "why": "One copy that every agent searches. Two copies drift apart.",
+      "owner": "hub",
+      "uses": ["code"],
+      "today": { "hub": "works", "code": "none", "plan": "partly" },
+      "notes": {
+        "hub": "57 documents in 6 overlapping collections. The copies of the code repositories are weeks out of date.",
+        "code": "Reach it through the hub from any conversation.",
+        "plan": "Project-level notes and Files hold documents too."
+      }
+    },
+    {
+      "id": "knowledge.task-notes",
+      "group": "knowledge",
+      "name": "Notes on a task: background and evidence",
+      "why": "Belongs next to the task it explains.",
+      "owner": "plan",
+      "uses": ["code"],
+      "today": { "hub": "none", "code": "none", "plan": "works" },
+      "notes": { "code": "Read while working on the task.", "plan": "Notes by track or by task." }
+    },
+    {
+      "id": "knowledge.memory",
+      "group": "knowledge",
+      "name": "Agent memory",
+      "why": "Memory has to follow the agent, not one laptop.",
+      "owner": "hub",
+      "uses": ["code"],
+      "today": { "hub": "works", "code": "partly", "plan": "none" },
+      "notes": { "hub": "Memory server built into the hub.", "code": "Each AI provider keeps its own, per machine." }
+    },
+    {
+      "id": "knowledge.glossary",
+      "group": "knowledge",
+      "name": "Shared vocabulary (glossary)",
+      "why": "Agents need it to translate jargon. People need it highlighted where they read.",
+      "owner": "hub",
+      "uses": ["plan"],
+      "today": { "hub": "none", "code": "none", "plan": "works" },
+      "notes": { "plan": "30 terms, highlighted across the project. Should read them from the hub." }
+    },
+    {
+      "id": "knowledge.products",
+      "group": "knowledge",
+      "name": "Knowledge about our own products",
+      "why": "For sales, the website and the user guide agent. This file is part of it.",
+      "owner": "hub",
+      "uses": [],
+      "today": { "hub": "planned", "code": "none", "plan": "none" },
+      "notes": { "hub": "There is a task to build product knowledge for each product." }
+    },
+    {
+      "id": "knowledge.files",
+      "group": "knowledge",
+      "name": "Files and deliverables",
+      "why": "Files stay in the customer's own storage. The tools link to them.",
+      "owner": "hub",
+      "uses": ["code", "plan"],
+      "today": { "hub": "partly", "code": "none", "plan": "works" },
+      "notes": {
+        "hub": "Reads SharePoint through Microsoft 365. Indexing is planned.",
+        "code": "Open and write files while working.",
+        "plan": "Files module and links on tasks. Should link to the files, not hold them."
+      }
+    },
+    {
+      "id": "agents.definitions",
+      "group": "agents",
+      "name": "Agents: role, instructions and tools",
+      "why": "Define an agent once and use it everywhere.",
+      "owner": "hub",
+      "uses": ["code", "plan"],
+      "today": { "hub": "works", "code": "none", "plan": "partly" },
+      "notes": {
+        "hub": "Secretary, project manager, legal agent, product owner.",
+        "code": "Runs Claude Code and Codex, not our agents yet.",
+        "plan": "A task can name the agent it is meant for. Should pick from the hub's list."
+      }
+    },
+    {
+      "id": "agents.skills",
+      "group": "agents",
+      "name": "Skills library",
+      "why": "A skill written once should reach every agent and every person.",
+      "owner": "hub",
+      "uses": ["code"],
+      "today": { "hub": "works", "code": "partly", "plan": "none" },
+      "notes": { "hub": "Agents run skills (tested 31 Oct).", "code": "Skills sit in each repository or on each laptop today." }
+    },
+    {
+      "id": "agents.conversation",
+      "group": "agents",
+      "name": "Talk to an agent",
+      "why": "Daily work happens in one place.",
+      "owner": "code",
+      "uses": [],
+      "today": { "hub": "works", "code": "works", "plan": "partly" },
+      "notes": {
+        "hub": "Ask screen. A test console for setting up agents can stay.",
+        "code": "Threads with Claude, Codex and other models.",
+        "plan": "\"Update plan from chat\" and AI setup call Claude directly. Retire them; the secretary does this through the hub."
+      }
+    },
+    {
+      "id": "agents.schedule",
+      "group": "agents",
+      "name": "Scheduled background runs",
+      "why": "Company jobs must not depend on someone's laptop being on.",
+      "owner": "hub",
+      "uses": ["code"],
+      "today": { "hub": "partly", "code": "works", "plan": "none" },
+      "notes": { "hub": "Scheduler exists, off by default, with no run log.", "code": "Scheduled tasks for each person. Should show the hub's jobs too." }
+    },
+    {
+      "id": "agents.meeting-to-tasks",
+      "group": "agents",
+      "name": "Turn a meeting into tasks",
+      "why": "The secretary drafts, a person approves and the plan stores the result.",
+      "owner": "hub",
+      "uses": ["code", "plan"],
+      "today": { "hub": "partly", "code": "none", "plan": "partly" },
+      "notes": {
+        "hub": "The secretary and the Teams channel are being wired up.",
+        "code": "Approve the proposed changes.",
+        "plan": "Receives tasks with a duplicate check."
+      }
+    },
+    {
+      "id": "agents.team-context",
+      "group": "agents",
+      "name": "Share what each person worked on",
+      "why": "Meeting prep needs both founders' context.",
+      "owner": "hub",
+      "uses": ["code"],
+      "today": { "hub": "planned", "code": "planned", "plan": "none" },
+      "notes": { "hub": "Task: save session summaries to the hub.", "code": "Writes the summary at the end of a session." }
+    },
+    {
+      "id": "access.customer-systems",
+      "group": "access",
+      "name": "Customer systems: mail, calendar, Teams, SharePoint",
+      "why": "Connect to what they have and migrate nothing.",
+      "owner": "hub",
+      "uses": ["code"],
+      "today": { "hub": "works", "code": "none", "plan": "none" },
+      "notes": { "hub": "Microsoft 365 through an MCP server on Azure Bot Service." }
+    },
+    {
+      "id": "access.customer-pm-tool",
+      "group": "access",
+      "name": "The customer's own project tool (Jira, Planner, Notion)",
+      "why": "Customers who already plan somewhere else keep doing so.",
+      "owner": "hub",
+      "uses": ["code", "plan"],
+      "today": { "hub": "none", "code": "none", "plan": "none" },
+      "notes": { "hub": "Not built. Sold as an integration add-on.", "plan": "Shows the synced tasks." }
+    },
+    {
+      "id": "access.keys",
+      "group": "access",
+      "name": "Keys and least-privilege access per agent",
+      "why": "One place to grant and revoke what an agent may touch.",
+      "owner": "hub",
+      "uses": ["plan"],
+      "today": { "hub": "works", "code": "none", "plan": "partly" },
+      "notes": { "hub": "Credentials for each agent, issued from the admin page.", "plan": "Its own machine tokens for its tools." }
+    },
+    {
+      "id": "access.sign-in",
+      "group": "access",
+      "name": "Sign-in and people",
+      "why": "One login and one list of people for everything.",
+      "owner": "hub",
+      "uses": ["code", "plan"],
+      "today": { "hub": "works", "code": "partly", "plan": "works" },
+      "notes": { "hub": "WorkOS.", "code": "Each AI provider's own login.", "plan": "WorkOS, shared with the hub." }
+    },
+    {
+      "id": "oversight.approvals",
+      "group": "oversight",
+      "name": "Approve what an agent wants to do",
+      "why": "Approvals belong where you already work. Nobody works in the hub.",
+      "owner": "code",
+      "uses": ["hub"],
+      "today": { "hub": "works", "code": "works", "plan": "partly" },
+      "notes": {
+        "hub": "Approvals inbox. Should only send requests and enforce the rules.",
+        "code": "Permission prompts, with too little context per approval.",
+        "plan": "Review step before an AI plan update. Goes with the plan's own AI features."
+      }
+    },
+    {
+      "id": "oversight.approval-rules",
+      "group": "oversight",
+      "name": "Rules for who must approve what",
+      "why": "One-person or two-person sign-off, set once.",
+      "owner": "hub",
+      "uses": ["code"],
+      "today": { "hub": "planned", "code": "none", "plan": "none" },
+      "notes": { "hub": "Task: define approval governance.", "code": "Applies the rule at the prompt." }
+    },
+    {
+      "id": "oversight.run-log",
+      "group": "oversight",
+      "name": "Log of what each agent run did",
+      "why": "A run that finishes silently must still leave a trace.",
+      "owner": "hub",
+      "uses": ["code", "plan"],
+      "today": { "hub": "planned", "code": "partly", "plan": "partly" },
+      "notes": {
+        "hub": "Two duplicate tasks cover this.",
+        "code": "Each thread keeps its own history.",
+        "plan": "Shows agent edits as \"AI Hub\" instead of naming the agent."
+      }
+    },
+    {
+      "id": "oversight.task-history",
+      "group": "oversight",
+      "name": "History of changes to tasks",
+      "why": "Who changed what, kept with the plan.",
+      "owner": "plan",
+      "uses": [],
+      "today": { "hub": "none", "code": "none", "plan": "works" },
+      "notes": { "plan": "Audit trail kept 5 weeks, tied to a person." }
+    },
+    {
+      "id": "planning.tasks",
+      "group": "planning",
+      "name": "Tasks: owner, involved, deliverable, status",
+      "why": "One task list. With two lists, nobody trusts either.",
+      "owner": "plan",
+      "uses": ["code", "hub"],
+      "today": { "hub": "partly", "code": "none", "plan": "works" },
+      "notes": {
+        "hub": "Has its own tasks next to the plan's. Merge them into the plan.",
+        "code": "A \"my tasks\" view is planned.",
+        "plan": "192 tasks."
+      }
+    },
+    {
+      "id": "planning.milestones",
+      "group": "planning",
+      "name": "Milestones, tracks, kanban, timeline, calendar",
+      "why": "The core of the plan.",
+      "owner": "plan",
+      "uses": [],
+      "today": { "hub": "none", "code": "none", "plan": "works" },
+      "notes": { "plan": "23 milestones." }
+    },
+    {
+      "id": "planning.duplicates",
+      "group": "planning",
+      "name": "Spot duplicate tasks",
+      "why": "Transcripts repeat topics, in two languages.",
+      "owner": "plan",
+      "uses": ["hub"],
+      "today": { "hub": "none", "code": "none", "plan": "works" },
+      "notes": { "hub": "The secretary should run the check before it creates a task.", "plan": "Similar-task check, weak across Danish and English." }
+    },
+    {
+      "id": "planning.start-work",
+      "group": "planning",
+      "name": "Start work on a task",
+      "why": "Pick a task where you work, not in a browser tab.",
+      "owner": "code",
+      "uses": ["plan"],
+      "today": { "hub": "none", "code": "works", "plan": "works" },
+      "notes": { "code": "Opens a draft. Nothing runs until you send it.", "plan": "A button sends the brief to Code." }
+    },
+    {
+      "id": "planning.overview",
+      "group": "planning",
+      "name": "Overview for people who don't use Code",
+      "why": "Code is a desktop app. Leaders and customers need a browser view.",
+      "owner": "plan",
+      "uses": [],
+      "today": { "hub": "none", "code": "none", "plan": "works" },
+      "notes": { "plan": "Overview, digest and a workspace per person." }
+    },
+    {
+      "id": "planning.forecast",
+      "group": "planning",
+      "name": "Forecast, critical path and capacity",
+      "why": "Useful at scale, of little use for two people.",
+      "owner": null,
+      "proposedOwner": "plan",
+      "decision": "Keep or cut. Capacity is already switched off.",
+      "uses": [],
+      "today": { "hub": "none", "code": "none", "plan": "works" },
+      "notes": { "plan": "Forecast is on, capacity is off." }
+    },
+    {
+      "id": "planning.risks",
+      "group": "planning",
+      "name": "Risk register",
+      "why": "Switched off in your project, with one risk in it.",
+      "owner": null,
+      "proposedOwner": "plan",
+      "decision": "Keep or cut.",
+      "uses": [],
+      "today": { "hub": "none", "code": "none", "plan": "works" },
+      "notes": { "plan": "Module is off." }
+    },
+    {
+      "id": "engagement.documents",
+      "group": "engagement",
+      "name": "Business case, scope, pre-analysis, KPIs, financials, comms and change plans",
+      "why": "Documents for a client engagement, not task tracking.",
+      "owner": null,
+      "proposedOwner": "hub",
+      "decision": "Cut from the plan. If client engagements need them later, they become document templates in the hub.",
+      "uses": [],
+      "today": { "hub": "none", "code": "none", "plan": "works" },
+      "notes": { "plan": "Built, but switched off and empty in your project." }
+    },
+    {
+      "id": "engagement.people",
+      "group": "engagement",
+      "name": "Stakeholders and org chart",
+      "why": "Agents and tasks both need to know who is who, so there is one list.",
+      "owner": "hub",
+      "uses": ["code", "plan"],
+      "today": { "hub": "partly", "code": "none", "plan": "works" },
+      "notes": { "hub": "Knows each person and agent for access.", "plan": "Stakeholder and org chart modules." }
+    },
+    {
+      "id": "engagement.offering",
+      "group": "engagement",
+      "name": "Strategy, features and packages",
+      "why": "What we sell is company knowledge.",
+      "owner": "hub",
+      "uses": [],
+      "today": { "hub": "none", "code": "none", "plan": "works" },
+      "notes": { "plan": "Built, but switched off in your project." }
+    },
+    {
+      "id": "building.code",
+      "group": "building",
+      "name": "Write code: branches, worktrees, pull requests",
+      "why": "Building our own tools and customer cases.",
+      "owner": "code",
+      "uses": [],
+      "today": { "hub": "none", "code": "works", "plan": "none" },
+      "notes": { "code": "Claude Code, Codex, worktrees, pull request tracking." }
+    },
+    {
+      "id": "building.artifacts",
+      "group": "building",
+      "name": "Previews, pages and artifacts",
+      "why": "Made where you work, kept where the team can find them.",
+      "owner": "code",
+      "uses": ["hub"],
+      "today": { "hub": "planned", "code": "works", "plan": "none" },
+      "notes": { "hub": "A shared copy is planned.", "code": "Browser preview, HTML pages, artifacts." }
+    },
+    {
+      "id": "building.delegation",
+      "group": "building",
+      "name": "Hand work to another model or machine",
+      "why": "Use the right model for the job.",
+      "owner": "code",
+      "uses": [],
+      "today": { "hub": "none", "code": "works", "plan": "none" },
+      "notes": { "code": "Delegation and linked machines." }
+    }
+  ],
+  "settingsPrinciple": "A setting that changes what other people see, or what an agent may do, is stored once in its owner's system. It can be edited from the screen where it takes effect, but that edit writes to the owner. Personal settings stay with the person.",
+  "settings": [
+    {
+      "id": "agents",
+      "name": "Agents: role, instructions, tools and model",
+      "storedIn": "hub",
+      "editedFrom": ["hub"],
+      "takesEffectIn": ["hub", "code", "plan"],
+      "scope": "company",
+      "today": "works",
+      "note": "Admin page in the hub. The plan's agent field on a task should list the hub's agents."
+    },
+    {
+      "id": "skills",
+      "name": "Skills",
+      "storedIn": "hub",
+      "editedFrom": ["hub", "code"],
+      "takesEffectIn": ["hub", "code"],
+      "scope": "company",
+      "today": "partly",
+      "note": "Writing a skill in Code should save it to the hub, not to one repository."
+    },
+    {
+      "id": "connectors",
+      "name": "Connections to customer systems (Microsoft 365, SharePoint, Jira)",
+      "storedIn": "hub",
+      "editedFrom": ["hub"],
+      "takesEffectIn": ["hub", "code", "plan"],
+      "scope": "company",
+      "today": "partly"
+    },
+    {
+      "id": "agent-access",
+      "name": "What each agent may read and change",
+      "storedIn": "hub",
+      "editedFrom": ["hub"],
+      "takesEffectIn": ["hub", "code", "plan"],
+      "scope": "company",
+      "today": "works",
+      "note": "Per-agent credentials. The plan's machine tokens should come from here."
+    },
+    {
+      "id": "approval-rules",
+      "name": "Who must approve what (one or two people)",
+      "storedIn": "hub",
+      "editedFrom": ["hub"],
+      "takesEffectIn": ["code"],
+      "scope": "company",
+      "today": "planned"
+    },
+    {
+      "id": "schedules",
+      "name": "Scheduled jobs",
+      "storedIn": "hub",
+      "editedFrom": ["hub", "code"],
+      "takesEffectIn": ["hub"],
+      "scope": "company",
+      "today": "partly"
+    },
+    {
+      "id": "people",
+      "name": "People, roles and sign-in",
+      "storedIn": "hub",
+      "editedFrom": ["hub"],
+      "takesEffectIn": ["hub", "code", "plan"],
+      "scope": "company",
+      "today": "partly",
+      "note": "Sign-in is shared. The plan keeps its own stakeholder list today."
+    },
+    {
+      "id": "track-repos",
+      "name": "Which repository each track opens in",
+      "storedIn": "plan",
+      "editedFrom": ["plan"],
+      "takesEffectIn": ["code"],
+      "scope": "project",
+      "today": "works",
+      "note": "Stored on the project (settings.code). Code reads it when a task is started."
+    },
+    {
+      "id": "project-views",
+      "name": "What each screen of a project shows (gear on the screen)",
+      "storedIn": "plan",
+      "editedFrom": ["plan"],
+      "takesEffectIn": ["plan", "code"],
+      "scope": "project",
+      "today": "works",
+      "note": "Stored once per project, so everyone sees the same setup. Code's task view should follow it."
+    },
+    {
+      "id": "project-rules",
+      "name": "Project rules, such as tasks finishing by their milestone",
+      "storedIn": "plan",
+      "editedFrom": ["plan"],
+      "takesEffectIn": ["plan", "code", "hub"],
+      "scope": "project",
+      "today": "works",
+      "note": "Enforced on the server, so agents writing through MCP follow the same rule."
+    },
+    {
+      "id": "project-modules",
+      "name": "Which modules a project uses",
+      "storedIn": "plan",
+      "editedFrom": ["plan"],
+      "takesEffectIn": ["plan"],
+      "scope": "project",
+      "today": "works"
+    },
+    {
+      "id": "thread-model",
+      "name": "Model and provider for a piece of work",
+      "storedIn": "code",
+      "editedFrom": ["code"],
+      "takesEffectIn": ["code"],
+      "scope": "personal",
+      "today": "works"
+    },
+    {
+      "id": "permission-mode",
+      "name": "What agents may do on my machine without asking",
+      "storedIn": "code",
+      "editedFrom": ["code"],
+      "takesEffectIn": ["code"],
+      "scope": "personal",
+      "today": "works",
+      "note": "Can never allow more than the hub's approval rules."
+    },
+    {
+      "id": "appearance",
+      "name": "Theme and personal display preferences",
+      "storedIn": "each",
+      "editedFrom": ["hub", "code", "plan"],
+      "takesEffectIn": ["hub", "code", "plan"],
+      "scope": "personal",
+      "today": "works"
+    }
+  ],
+  "connections": [
+    {
+      "id": "hub-plan-mcp",
+      "between": ["hub", "plan"],
+      "direction": "hub → plan",
+      "carries": "The hub's agents read and write tasks, notes and milestones",
+      "how": "The plan's MCP server (11 tools)",
+      "today": "works",
+      "shownAs": "Edits show in the plan's history, but as \"AI Hub\", not as the agent that made them."
+    },
+    {
+      "id": "hub-plan-signin",
+      "between": ["hub", "plan"],
+      "direction": "both",
+      "carries": "One sign-in",
+      "how": "WorkOS",
+      "today": "works",
+      "shownAs": "Nothing tells you the account is shared."
+    },
+    {
+      "id": "hub-plan-knowledge",
+      "between": ["hub", "plan"],
+      "direction": "hub → plan",
+      "carries": "Glossary, agent list and people, read from the hub",
+      "how": "Not built",
+      "today": "none",
+      "shownAs": ""
+    },
+    {
+      "id": "plan-code-start",
+      "between": ["plan", "code"],
+      "direction": "plan → code",
+      "carries": "A task's brief, opened as a draft in the right repository",
+      "how": "Prompt link (teqneo-code://new)",
+      "today": "works",
+      "shownAs": "A button on the task. Code does not say which task the thread came from."
+    },
+    {
+      "id": "code-plan-mcp",
+      "between": ["plan", "code"],
+      "direction": "code → plan",
+      "carries": "Agents in Code read and update tasks",
+      "how": "The plan's MCP server",
+      "today": "works",
+      "shownAs": "Only inside the agent's conversation. There is no task view in Code."
+    },
+    {
+      "id": "code-hub-mcp",
+      "between": ["code", "hub"],
+      "direction": "code → hub",
+      "carries": "Agents, skills, knowledge and memory from the hub",
+      "how": "The hub's MCP server",
+      "today": "partly",
+      "shownAs": "Configured, but the hub rejected the credential on 28 Nov. Nothing in Code showed it."
+    },
+    {
+      "id": "hub-code-approvals",
+      "between": ["code", "hub"],
+      "direction": "hub → code",
+      "carries": "Approval requests from the hub's agents, answered in Code",
+      "how": "Not built",
+      "today": "none",
+      "shownAs": ""
+    },
+    {
+      "id": "code-hub-context",
+      "between": ["code", "hub"],
+      "direction": "code → hub",
+      "carries": "A summary of each working session",
+      "how": "Not built",
+      "today": "planned",
+      "shownAs": ""
+    },
+    {
+      "id": "hub-m365",
+      "between": ["hub", "customer"],
+      "direction": "both",
+      "carries": "Mail, calendar, Teams meetings and SharePoint files",
+      "how": "MCP server on Azure Bot Service",
+      "today": "works",
+      "shownAs": "On the hub's connections page."
+    },
+    {
+      "id": "hub-pm-sync",
+      "between": ["hub", "customer"],
+      "direction": "both",
+      "carries": "Tasks from the customer's own project tool",
+      "how": "Not built",
+      "today": "none",
+      "shownAs": ""
+    }
+  ],
+  "connectedUi": [
+    { "id": "switcher", "rule": "Every system has the same header: the Teqneo mark and a switcher for Hub, Code and Plan, with the current one highlighted.", "today": "none" },
+    { "id": "status", "rule": "Each item in the switcher shows whether that connection works right now: connected, not signed in, or can't be reached.", "today": "none" },
+    { "id": "provenance", "rule": "Anything shown but not owned here carries a small source label, such as \"From the plan · Task\" or \"From the hub · Knowledge\", which links to the original. No label means this system owns it.", "today": "none" },
+    { "id": "same-ids", "rule": "The same task, agent or person has the same name, mark and id in every system, and opens in the owner with one click.", "today": "none" },
+    { "id": "agents-named", "rule": "An agent is always shown by its own name and mark. Never as \"AI Hub\" or as a token label.", "today": "none" },
+    { "id": "live", "rule": "Views read from the owner when opened. If the owner can't be reached, say so in place, and never show an old copy as current.", "today": "none" },
+    { "id": "write-back", "rule": "An edit made outside the owner is saved to the owner and says so, for example \"Saved to the plan\".", "today": "none" },
+    { "id": "connections-page", "rule": "Each system has a connections page with the same layout: the other systems, the account, what flows each way and the last successful contact.", "today": "partly" },
+    { "id": "one-look", "rule": "All three use the Teqneo design system, so they read as one product.", "today": "partly" }
+  ],
+  "openDecisions": [
+    "Is Teqneo one product with two places to use it, the plan included?",
+    "Do approvals live only in Code?",
+    "Does the hub's task list merge into the plan?",
+    "Keep or cut forecast, capacity and the risk register?",
+    "Do we sell Code without the hub?",
+    "Where does the canonical copy of this file live, so all three repositories read the same one?"
+  ]
+}
