@@ -332,7 +332,7 @@
       "today": { "hub": "none", "code": "none", "plan": "works" },
       "notes": {
         "code": "Planned: show the current sprint.",
-        "plan": "Sprint view under Tasks. Only the calendar is stored (settings.sprints); a task is in a sprint by its planned end date, or by when it was finished."
+        "plan": "Sprint board under Tasks: drag work into, across and out of the sprint, or onto a person. Only the calendar is stored (settings.sprints); a task is in a sprint by its planned end date, or by when it was finished, and each move writes the task's own end date, status or owner."
       }
     },
     {
