@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-28",
+  "updated": "2026-12-09",
   "status": "draft",
   "statusNote": "Draft written from the founders' meeting of 28 Nov 2026. Not yet agreed by both founders. The hub entries come from task records, not from the hub itself, and need Thor's check.",
   "product": {
@@ -321,6 +321,19 @@
       "uses": [],
       "today": { "hub": "none", "code": "none", "plan": "works" },
       "notes": { "plan": "23 milestones." }
+    },
+    {
+      "id": "planning.sprints",
+      "group": "planning",
+      "name": "Two-week sprints: what each person commits to and finishes",
+      "why": "Weekly check-ins need to see what each of us is on.",
+      "owner": "plan",
+      "uses": ["code"],
+      "today": { "hub": "none", "code": "none", "plan": "works" },
+      "notes": {
+        "code": "Planned: show the current sprint.",
+        "plan": "Sprint view under Tasks. Only the calendar is stored (settings.sprints); a task is in a sprint by its planned end date, or by when it was finished."
+      }
     },
     {
       "id": "planning.duplicates",

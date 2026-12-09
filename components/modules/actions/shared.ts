@@ -7,7 +7,7 @@ export interface ActionsFilters {
   who: string[];
 }
 
-export type ActionsView = "list" | "kanban" | "timeline" | "calendar";
+export type ActionsView = "list" | "sprint" | "kanban" | "timeline" | "calendar";
 
 /** Superseded by GroupMode + SortMode in lib/grouping. Kept only so the old
  *  persisted value can be recognised and migrated on first load. */

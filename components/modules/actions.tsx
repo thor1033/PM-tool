@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Rows3, GitBranch, Calendar, KanbanSquare, SlidersHorizontal, ArrowUpDown, Layers, Search, X, Plus, EyeOff, ChevronDown, Check } from "lucide-react";
+import { Rows3, GitBranch, Calendar, KanbanSquare, Repeat2, SlidersHorizontal, ArrowUpDown, Layers, Search, X, Plus, EyeOff, ChevronDown, Check } from "lucide-react";
 import { useProject } from "@/lib/api/hooks";
 import { taskMatchesFilter, taskIdMap, NO_TRACK_ID, NONE_SELECTED } from "@/lib/tasks";
 import { peopleOf, unknownAssignees } from "@/lib/people";
@@ -21,6 +21,7 @@ import { TimelineView, TimelineFilterPopover, TimelineSortPopover, TimelineLayer
 import type { TimelineFilters, TimelineSortMode, TimelineLayers } from "@/components/modules/actions/timeline-view";
 import { CalendarView } from "@/components/modules/actions/calendar-view";
 import { KanbanView } from "@/components/modules/actions/kanban-view";
+import { SprintView } from "@/components/modules/actions/sprint-view";
 import type { ActionsView, LegacySortMode } from "@/components/modules/actions/shared";
 import { VIEW_STORAGE_KEY, SORT_STORAGE_KEY } from "@/components/modules/actions/shared";
 import type { GroupMode, SortMode } from "@/lib/grouping";
@@ -41,6 +42,7 @@ const DEFAULT_STATUS_FILTER = ["backlog", "inprogress"];
 
 const VIEWS: { id: ActionsView; label: string; icon: typeof Rows3 }[] = [
   { id: "list", label: "Task list", icon: Rows3 },
+  { id: "sprint", label: "Sprint", icon: Repeat2 },
   { id: "kanban", label: "Kanban", icon: KanbanSquare },
   { id: "timeline", label: "Timeline", icon: GitBranch },
   { id: "calendar", label: "Calendar", icon: Calendar },
@@ -546,7 +548,7 @@ export function ActionsModule({ projectId }: { projectId: string }) {
     <div>
       <ModuleHeader eyebrow="Delivery" title="Tasks" />
 
-      <div className="mb-5 flex gap-1 rounded-[var(--radius-sm)] border bg-[var(--paper-2)] p-1.5">
+      <div className="mb-5 flex gap-1 overflow-x-auto rounded-[var(--radius-sm)] border bg-[var(--paper-2)] p-1.5">
         {VIEWS.map((v) => {
           const Icon = v.icon;
           const active = view === v.id;
@@ -555,7 +557,7 @@ export function ActionsModule({ projectId }: { projectId: string }) {
               key={v.id}
               onClick={() => changeView(v.id)}
               className={cn(
-                "flex items-center gap-2 rounded-[6px] px-4 py-2 text-[13.5px] font-semibold transition",
+                "flex shrink-0 items-center gap-2 rounded-[6px] px-4 py-2 text-[13.5px] font-semibold whitespace-nowrap transition",
                 active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -595,7 +597,7 @@ export function ActionsModule({ projectId }: { projectId: string }) {
               ws={ws} fCat={fCat} setFCat={setFCat} fWho={fWho} setFWho={setFWho}
               fStatus={fStatus} setFStatus={setFStatus}
               fNoEnd={fNoEnd} setFNoEnd={setFNoEnd}
-              showStatus={view !== "kanban"}
+              showStatus={view !== "kanban" && view !== "sprint"}
             />
           )}
           {showSortBy && (
@@ -622,7 +624,7 @@ export function ActionsModule({ projectId }: { projectId: string }) {
           is hidden but not what, and on a project whose finished work is most
           of the plan that reads as "my tasks are gone". This names the number
           and puts the way back one click away. */}
-      {hiddenByStatus > 0 && (
+      {hiddenByStatus > 0 && view !== "sprint" && (
         <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
           <EyeOff className="text-muted-foreground size-3.5 shrink-0" />
           <span className="text-muted-foreground">
@@ -679,6 +681,11 @@ export function ActionsModule({ projectId }: { projectId: string }) {
       )}
       {view === "calendar" && (
         <CalendarView ws={ws} projectId={projectId} filtered={filtered} onEdit={openTask} onEditMilestone={(m) => openMilestone(m)} />
+      )}
+      {view === "sprint" && (
+        // Like Kanban, the sprint ignores the status filter: what got done in
+        // a sprint is half of what it is for.
+        <SprintView ws={ws} projectId={projectId} filtered={filteredNoStatus} onEdit={(t) => openTask(t)} />
       )}
       {view === "kanban" && (
         <KanbanView
